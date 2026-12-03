@@ -16,3 +16,4 @@ flashsale:
   jwt:
     secret: ${JWT_SECRET}
     expiry: 3600s
+    issuer: flash-sale-backend

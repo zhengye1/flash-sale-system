@@ -9,4 +9,7 @@ import java.time.Duration;
 
 @ConfigurationProperties(prefix = "flashsale.jwt")
 @Validated
-record JwtProperties(@NotBlank String secret, @NotNull Duration expiry) {}
+record JwtProperties(
+        @NotBlank String secret,
+        @NotNull Duration expiry,
+        @NotBlank String issuer) {}
