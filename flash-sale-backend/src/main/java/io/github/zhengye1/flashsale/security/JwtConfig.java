@@ -1,6 +1,9 @@
 package io.github.zhengye1.flashsale.security;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import java.util.Base64;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,17 +14,12 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.util.Base64;
-
 @Configuration
 @EnableConfigurationProperties(JwtProperties.class)
 class JwtConfig {
 
     // HS256 at least need 256 bits for key length
     private static final int MIN_SECRET_BYTES = 32;
-
 
     @Bean
     SecretKey jwtSecretKey(JwtProperties properties) {

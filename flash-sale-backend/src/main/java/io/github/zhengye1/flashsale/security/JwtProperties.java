@@ -2,10 +2,9 @@ package io.github.zhengye1.flashsale.security;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
-
-import java.time.Duration;
 
 @ConfigurationProperties(prefix = "flashsale.jwt")
 @Validated
