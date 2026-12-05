@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.github.zhengye1.flashsale.security.TokenService;
 import java.sql.SQLException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,9 +25,12 @@ class AuthServiceTests {
 
     AuthService authService;
 
+    @Mock
+    TokenService tokenService;
+
     @BeforeEach
     void setup() {
-        this.authService = new AuthService(userRepository, passwordEncoder);
+        this.authService = new AuthService(userRepository, passwordEncoder, tokenService);
     }
 
     @Test
