@@ -3,8 +3,9 @@
 ## Setup
 
 1. `cp .env.example .env`
-2. `git config core.hooksPath .githooks`
-3. Run everything in Docker:
+2. In command line use following command `openssl rand -base64 32`, copy the value after `JWT_SECRET=`
+3. `git config core.hooksPath .githooks`
+4. Run everything in Docker:
    `docker compose up -d`, then check
    `curl localhost:8080/actuator/health` returns `UP`
 
