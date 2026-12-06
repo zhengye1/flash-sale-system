@@ -3,7 +3,9 @@
 ## Setup
 
 1. `cp .env.example .env`
-2. In command line use following command `openssl rand -base64 32`, copy the value after `JWT_SECRET=`
+2. Generate a JWT secret with `openssl rand -base64 32` (available in Git Bash)
+   and paste it after `JWT_SECRET=` in `.env`. HS256 needs a secret of at
+   least 256 bits (32 bytes).
 3. `git config core.hooksPath .githooks`
 4. Run everything in Docker:
    `docker compose up -d`, then check
