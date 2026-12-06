@@ -1,10 +1,13 @@
 package io.github.zhengye1.flashsale.auth;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import io.github.zhengye1.flashsale.TestcontainersConfiguration;
+import java.time.Duration;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,33 +36,27 @@ class LoginTests {
     @Autowired
     UserRepository userRepository;
 
+    @Autowired
+    JwtDecoder jwtDecoder;
+
     static Stream<String> missingCredentials() {
-        return Stream.of(
-                """
-                {"password": "Passw0rd!"}
-                """,
-                """
-                {"username": "alice"}
-                """,
-                """
-                {"username":"", "password": "Passw0rd!"}
-                """,
-                """
-                {"username":"alice", "password": ""}
-                """,
-                """
-                {"username": null, "password": "passw0rd"}
-                """,
-                """
-                {"username": "alice", "password": null}
-                """,
-                """
-                {"username": "   ", "password": "passw0rd"}
-                """,
-                """
-                {"username": "alice", "password": "   "}
-                """
-        );
+        return Stream.of("""
+            {"password": "Passw0rd!"}
+            """, """
+            {"username": "alice"}
+            """, """
+            {"username":"", "password": "Passw0rd!"}
+            """, """
+            {"username":"alice", "password": ""}
+            """, """
+            {"username": null, "password": "passw0rd"}
+            """, """
+            {"username": "alice", "password": null}
+            """, """
+            {"username": "   ", "password": "passw0rd"}
+            """, """
+            {"username": "alice", "password": "   "}
+            """);
     }
 
     @BeforeEach
@@ -66,7 +65,6 @@ class LoginTests {
 
         userRepository.save(new User("alice", new BCryptPasswordEncoder().encode("Passw0rd!"), Role.USER));
     }
-
 
     @Test
     void loginReturnsTokenWhenCredentialsValid() throws Exception {
@@ -91,11 +89,17 @@ class LoginTests {
             {"username": "ALICE", "password": "Passw0rd!"}
             """;
         // Act + Assert
-        mockMvc.perform(post("/api/auth/login")
+        String responseBody = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").exists());
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String token = JsonPath.read(responseBody, "$.accessToken");
+        Jwt jwt = jwtDecoder.decode(token);
+        assertThat(jwt.getSubject()).isEqualTo("alice");
     }
 
     @ParameterizedTest
@@ -119,5 +123,28 @@ class LoginTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void loginIssuesTokenWithExpectedClaims() throws Exception {
+        // Arrange
+        String body = """
+            {"username": "alice", "password": "Passw0rd!"}
+            """;
+        // Act
+        String responseBody = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String token = JsonPath.read(responseBody, "$.accessToken");
+        Jwt jwt = jwtDecoder.decode(token);
+        assertThat(jwt.getSubject()).isEqualTo("alice");
+        assertThat(jwt.getClaimAsString("role")).isEqualTo("USER");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo("flash-sale-backend");
+        assertThat(Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt())).isEqualTo(Duration.ofSeconds(3600));
     }
 }
