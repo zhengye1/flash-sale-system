@@ -2,10 +2,13 @@ package io.github.zhengye1.flashsale.auth;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.zhengye1.flashsale.security.TokenService;
 import java.sql.SQLException;
+import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +33,7 @@ class AuthServiceTests {
 
     @BeforeEach
     void setup() {
+        when(passwordEncoder.encode(anyString())).thenReturn("dummy-hash");
         this.authService = new AuthService(userRepository, passwordEncoder, tokenService);
     }
 
@@ -62,5 +66,12 @@ class AuthServiceTests {
         var ex = new DataIntegrityViolationException("other constraint", cve);
         when(userRepository.save(any(User.class))).thenThrow(ex);
         assertThatThrownBy(() -> authService.register("Test", "testPassw0rd")).isSameAs(ex);
+    }
+
+    @Test
+    void loginChecksPasswordAgainstDummyHashWhenUserNotFound() {
+        when(userRepository.findByUsername("bob")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> authService.login("bob", "Passw0rd!")).isInstanceOf(InvalidCredentialsException.class);
+        verify(passwordEncoder).matches("Passw0rd!", "dummy-hash");
     }
 }
