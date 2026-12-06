@@ -3,8 +3,11 @@
 ## Setup
 
 1. `cp .env.example .env`
-2. `git config core.hooksPath .githooks`
-3. Run everything in Docker:
+2. Generate a JWT secret with `openssl rand -base64 32` (available in Git Bash)
+   and paste it after `JWT_SECRET=` in `.env`. HS256 needs a secret of at
+   least 256 bits (32 bytes).
+3. `git config core.hooksPath .githooks`
+4. Run everything in Docker:
    `docker compose up -d`, then check
    `curl localhost:8080/actuator/health` returns `UP`
 
