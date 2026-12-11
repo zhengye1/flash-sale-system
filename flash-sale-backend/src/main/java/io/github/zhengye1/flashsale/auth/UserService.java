@@ -11,6 +11,8 @@ public class UserService {
     }
 
     public UserResponse getByUsername(String username) {
-        return UserResponse.from(userRepository.findByUsername(username).orElseThrow());
+        return UserResponse.from(userRepository
+                .findByUsername(username)
+                .orElseThrow(() -> new AuthenticatedUserNotFoundException(username)));
     }
 }

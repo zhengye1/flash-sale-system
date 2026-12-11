@@ -31,13 +31,13 @@ class ProtectedEndpointTests {
     TokenService tokenService;
 
     @BeforeEach
-    void cleanUp() {
+    void setUp() {
         userRepository.deleteAll();
         userRepository.save(new User("alice", new BCryptPasswordEncoder().encode("Passw0rd!"), Role.USER));
     }
 
     @Test
-    void getUsersMeReturn200WithUsername() throws Exception {
+    void getUsersMeReturns200WithUsername() throws Exception {
         // Arrange
         String token = tokenService.issue("alice", Role.USER.name());
 
@@ -45,5 +45,15 @@ class ProtectedEndpointTests {
         mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("alice"));
+    }
+
+    @Test
+    void getUsersMeReturn401WithDeletedUser() throws Exception {
+        // Arrange
+        String token = tokenService.issue("bob", Role.USER.name());
+
+        // Act + Assert
+        mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
     }
 }
