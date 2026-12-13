@@ -36,7 +36,9 @@ class ErrorResponseTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.title").exists());
+                .andExpect(jsonPath("$.title").exists())
+                .andExpect(jsonPath("$.type")
+                        .value("https://zhengye1.github.io/flash-sale-system/problems/malformed-request"));
     }
 
     @Test
@@ -50,6 +52,8 @@ class ErrorResponseTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.errors[*].field", hasItem("username")));
+                .andExpect(jsonPath("$.errors[*].field", hasItem("username")))
+                .andExpect(jsonPath("$.type")
+                        .value("https://zhengye1.github.io/flash-sale-system/problems/validation-error"));
     }
 }
