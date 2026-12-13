@@ -2,6 +2,7 @@ package io.github.zhengye1.flashsale.api;
 
 import io.github.zhengye1.flashsale.auth.AuthenticatedUserNotFoundException;
 import io.github.zhengye1.flashsale.auth.InvalidCredentialsException;
+import io.github.zhengye1.flashsale.auth.UsernameAlreadyExistsException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +48,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     ProblemDetail handleInvalidCredentials() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid username or password.");
+    }
+
+    @ExceptionHandler(UsernameAlreadyExistsException.class)
+    ProblemDetail handleUsernameAlreadyExists() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Username already exists.");
     }
 
     @Override
