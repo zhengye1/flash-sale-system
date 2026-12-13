@@ -1,6 +1,7 @@
 package io.github.zhengye1.flashsale.api;
 
 import io.github.zhengye1.flashsale.auth.AuthenticatedUserNotFoundException;
+import io.github.zhengye1.flashsale.auth.InvalidCredentialsException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,5 +40,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail handleAuthenticatedUserNotFound(AuthenticatedUserNotFoundException ex) {
         log.warn("{}", ex.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "User no longer exists. Please log in again.");
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    ProblemDetail handleInvalidCredentials() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid username or password.");
     }
 }
