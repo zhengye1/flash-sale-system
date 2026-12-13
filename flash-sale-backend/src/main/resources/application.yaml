@@ -9,11 +9,6 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-
-  mvc:
-    problemdetails:
-      enabled: true
-
   config:
     import: optional:file:../.env[.properties]
 
@@ -22,4 +17,3 @@ flashsale:
     secret: ${JWT_SECRET}
     expiry: 3600s
     issuer: flash-sale-backend
-
