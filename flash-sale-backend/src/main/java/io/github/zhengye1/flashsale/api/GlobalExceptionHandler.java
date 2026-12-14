@@ -26,10 +26,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 
-        List<FieldErrorDetail> errors = ex
-                .getBindingResult()
-                .getFieldErrors()
-                .stream()
+        List<FieldErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
                 .map(fe -> new FieldErrorDetail(fe.getField(), fe.getDefaultMessage()))
                 .toList();
 
