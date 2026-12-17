@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -56,5 +57,25 @@ class AdminUserTests {
                 .andExpect(jsonPath("$[?(@.username == 'admin')].role", contains("ADMIN")))
                 .andExpect(jsonPath("$[*].id", everyItem(notNullValue())))
                 .andExpect(jsonPath("$[*].passwordHash").doesNotExist());
+    }
+
+    @Test
+    void getAdminUsersReturns403ForUser() throws Exception {
+        // Arrange
+        String token = tokenService.issue("alice", Role.USER.name());
+
+        // Act + Assert
+        mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void postAdminUsersReturns403ForUser() throws Exception {
+        // Arrange
+        String token = tokenService.issue("alice", Role.USER.name());
+
+        // Act + Assert
+        mockMvc.perform(post("/api/admin/users").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
     }
 }
