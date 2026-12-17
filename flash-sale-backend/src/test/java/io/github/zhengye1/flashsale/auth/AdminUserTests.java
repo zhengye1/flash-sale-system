@@ -78,4 +78,10 @@ class AdminUserTests {
         mockMvc.perform(post("/api/admin/users").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void getAdminUsersReturns401WithoutToken() throws Exception {
+        // Act + Assert
+        mockMvc.perform(get("/api/admin/users")).andExpect(status().isUnauthorized());
+    }
 }
