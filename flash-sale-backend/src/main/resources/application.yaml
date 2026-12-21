@@ -11,3 +11,9 @@ spring:
     open-in-view: false
   config:
     import: optional:file:../.env[.properties]
+
+flashsale:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiry: 3600s
+    issuer: flash-sale-backend
