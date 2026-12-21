@@ -1,12 +1,15 @@
 package io.github.zhengye1.flashsale.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
 import io.github.zhengye1.flashsale.TestcontainersConfiguration;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -38,6 +42,9 @@ class LoginTests {
 
     @Autowired
     JwtDecoder jwtDecoder;
+
+    // U+5BC6 is 3 bytes in UTF-8
+    private static final String THREE_BYTE_CHAR = "\u5bc6";
 
     static Stream<String> missingCredentials() {
         return Stream.of("""
@@ -113,7 +120,10 @@ class LoginTests {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value("Invalid username or password."));
     }
 
     @ParameterizedTest(name = "{index}: {0}")
@@ -146,5 +156,23 @@ class LoginTests {
         assertThat(jwt.getClaimAsString("role")).isEqualTo("USER");
         assertThat(jwt.getClaimAsString("iss")).isEqualTo("flash-sale-backend");
         assertThat(Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt())).isEqualTo(Duration.ofSeconds(3600));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"alice", "bob"})
+    void loginReturns400WhenPasswordExceeds72Bytes(String username) throws Exception {
+        // Arrange
+        String password = THREE_BYTE_CHAR.repeat(25); // 75 bytes
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(75);
+        String body = """
+            {"username": "%s", "password": "%s"}
+            """.formatted(username, password);
+
+        // Act + Assert
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field", hasItem("password")));
     }
 }

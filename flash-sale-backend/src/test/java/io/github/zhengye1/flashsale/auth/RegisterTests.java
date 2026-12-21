@@ -1,11 +1,14 @@
 package io.github.zhengye1.flashsale.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import io.github.zhengye1.flashsale.TestcontainersConfiguration;
+import java.nio.charset.StandardCharsets;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +33,9 @@ class RegisterTests {
 
     @Autowired
     UserRepository userRepository;
+
+    // U+5BC6 is 3 bytes in UTF-8
+    private static final String THREE_BYTE_CHAR = "\u5bc6";
 
     @BeforeEach
     void cleanUp() {
@@ -81,7 +87,10 @@ class RegisterTests {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.detail").value("Username already exists."));
     }
 
     @Test
@@ -188,5 +197,38 @@ class RegisterTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void registerReturns400WhenPasswordExceeds72Bytes() throws Exception {
+        // Arrange
+        String password = THREE_BYTE_CHAR.repeat(25); // 75 bytes
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(75);
+        String body = """
+            {"username": "fakeuser", "password": "%s"}
+            """.formatted(password);
+
+        // Act + Assert
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field", hasItem("password")));
+    }
+
+    @Test
+    void registerReturns201WhenPasswordIsExactly72Bytes() throws Exception {
+        // Arrange
+        String password = THREE_BYTE_CHAR.repeat(24); // 72 bytes
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(72);
+        String body = """
+            {"username": "fakeuser", "password": "%s"}
+            """.formatted(password);
+
+        // Act + Assert
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isCreated());
     }
 }
