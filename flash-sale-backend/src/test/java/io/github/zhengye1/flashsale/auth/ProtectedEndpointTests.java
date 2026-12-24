@@ -51,6 +51,8 @@ class ProtectedEndpointTests {
     @Value("${flashsale.jwt.issuer}")
     String issuer;
 
+    private static final String INVALID_TOKEN_DETAIL = "Missing or invalid access token";
+
     @BeforeEach
     void setUp() {
         userRepository.deleteAll();
@@ -89,14 +91,18 @@ class ProtectedEndpointTests {
                 .andExpect(header().string("WWW-Authenticate", containsString("Bearer")))
                 .andExpect(header().string("WWW-Authenticate", not(containsString("error"))))
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.detail").value("Missing or invalid access token"));
+                .andExpect(jsonPath("$.detail").value(INVALID_TOKEN_DETAIL));
     }
 
     @Test
     void getUsersMeReturns401WithEmptyToken() throws Exception {
         mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer "))
                 .andExpect(status().isUnauthorized())
-                .andExpect(header().string("WWW-Authenticate", containsString("invalid_token")));
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(header().string("WWW-Authenticate", containsString("invalid_token")))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value(INVALID_TOKEN_DETAIL));
+        ;
     }
 
     @Test
@@ -117,7 +123,11 @@ class ProtectedEndpointTests {
         // Act + Assert
         mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized())
-                .andExpect(header().string("WWW-Authenticate", containsString("expired")));
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(header().string("WWW-Authenticate", containsString("expired")))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value(INVALID_TOKEN_DETAIL));
+        ;
     }
 
     @Test
@@ -133,7 +143,9 @@ class ProtectedEndpointTests {
 
         mockMvc.perform(get("/api/users/me").header("Authorization", "Bearer " + tamperedToken))
                 .andExpect(status().isUnauthorized())
-                .andExpect(header().string("WWW-Authenticate", containsString("signature")));
-        ;
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(header().string("WWW-Authenticate", containsString("signature")))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value(INVALID_TOKEN_DETAIL));
     }
 }
