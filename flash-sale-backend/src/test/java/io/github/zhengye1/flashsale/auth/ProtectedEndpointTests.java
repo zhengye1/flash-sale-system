@@ -85,8 +85,11 @@ class ProtectedEndpointTests {
     void getUsersMeReturns401WithoutToken() throws Exception {
         mockMvc.perform(get("/api/users/me"))
                 .andExpect(status().isUnauthorized())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(header().string("WWW-Authenticate", containsString("Bearer")))
-                .andExpect(header().string("WWW-Authenticate", not(containsString("error"))));
+                .andExpect(header().string("WWW-Authenticate", not(containsString("error"))))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.detail").value("Missing or invalid access token"));
     }
 
     @Test
