@@ -33,6 +33,7 @@ class SecurityConfig {
                                 .authenticated())
                 .oauth2ResourceServer(
                         oauth2 -> oauth2.authenticationEntryPoint(new ProblemDetailAuthenticationEntryPoint(jsonMapper))
+                                .accessDeniedHandler(new ProblemDetailAccessDeniedHandler(jsonMapper))
                                 .jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
     }
