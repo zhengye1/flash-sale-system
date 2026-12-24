@@ -83,7 +83,10 @@ class AdminUserTests {
 
         // Act + Assert
         mockMvc.perform(post("/api/admin/users").header("Authorization", "Bearer " + token))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.detail").value(ACCESS_DENIED_DETAIL));
     }
 
     @Test
