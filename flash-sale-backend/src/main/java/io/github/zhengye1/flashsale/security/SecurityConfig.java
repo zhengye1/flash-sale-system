@@ -9,11 +9,13 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 class SecurityConfig {
+
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper jsonMapper) throws Exception {
         http
                 // CSRF is disabled because clients send the JWT in the Authorization header, not in a cookie.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -30,7 +32,9 @@ class SecurityConfig {
                                 .anyRequest()
                                 .authenticated())
                 .oauth2ResourceServer(
-                        oauth2 -> oauth2.jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())));
+                        oauth2 -> oauth2.authenticationEntryPoint(new ProblemDetailAuthenticationEntryPoint(jsonMapper))
+                                .accessDeniedHandler(new ProblemDetailAccessDeniedHandler(jsonMapper))
+                                .jwt(j -> j.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
     }
 
