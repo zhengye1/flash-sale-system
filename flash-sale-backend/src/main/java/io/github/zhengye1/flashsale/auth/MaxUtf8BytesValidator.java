@@ -4,7 +4,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import java.nio.charset.StandardCharsets;
 
-class MaxUtf8BytesValidator implements ConstraintValidator<MaxUtf8Bytes, String> {
+public class MaxUtf8BytesValidator implements ConstraintValidator<MaxUtf8Bytes, String> {
     private int max;
 
     @Override
