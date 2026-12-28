@@ -8,4 +8,4 @@ public record RegisterRequest(
         @NotBlank @Size(min = 3, max = 50) @Pattern(regexp = "^[a-zA-Z0-9_]+$")
         String username,
 
-        @NotBlank @Size(min = 8, max = 64) String password) {}
+        @NotBlank @Size(min = 8, max = 64) @MaxUtf8Bytes(72) String password) {}

@@ -1,5 +1,6 @@
 package io.github.zhengye1.flashsale.auth;
 
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,5 +15,9 @@ public class UserService {
         return UserResponse.from(userRepository
                 .findByUsername(username)
                 .orElseThrow(() -> new AuthenticatedUserNotFoundException(username)));
+    }
+
+    public List<UserResponse> listUsers() {
+        return userRepository.findAll().stream().map(UserResponse::from).toList();
     }
 }
