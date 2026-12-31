@@ -17,7 +17,8 @@ All the command below should be run inside `flash-sale-frontend` folder
 - Run `npm run dev` and open the browser, navigate to `http://localhost:5173`, this should bring up the React default
   page
 
-## Lint and build
+## Lint, test and build
 
 - Run `npm run lint` for lint check
+- Run `npm test` for test
 - Run `npm run build` to build into `dist/`
